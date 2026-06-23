@@ -74,9 +74,17 @@ body.dark-mode {
 }
 
 /* Base Reset */
-html, body {
+html {
     overflow-x: hidden;
     width: 100%;
+    /* Prevent browser from scaling fonts on mobile rotation */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+html, body {
+    max-width: 100vw;
+    overflow-x: hidden;
 }
 
 * {
@@ -84,6 +92,8 @@ html, body {
     padding: 0;
     box-sizing: border-box;
     scroll-behavior: smooth;
+    /* Prevent individual elements from overflowing */
+    max-width: 100%;
 }
 
 body {
@@ -92,6 +102,8 @@ body {
     font-size: 16px;
     line-height: 1.6;
     overflow-x: hidden;
+    width: 100%;
+    position: relative;
     transition: background-color var(--transition-smooth), color var(--transition-smooth);
 }
 
@@ -345,10 +357,11 @@ body.dark-mode #main-header.scrolled {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    width: 90%;
+    width: 92%;
     max-width: var(--container-width);
     margin: 0 auto;
-    padding: 20px 0;
+    padding: 18px 0;
+    min-width: 0; /* prevent flex overflow */
 }
 
 .logo {
@@ -359,6 +372,8 @@ body.dark-mode #main-header.scrolled {
     color: var(--header-text);
     text-decoration: none;
     transition: color var(--transition-fast);
+    flex-shrink: 0; /* logo never shrinks */
+    white-space: nowrap;
 }
 
 .gold-accent {
@@ -1980,23 +1995,624 @@ body.rtl-mode .footer-col h4::after {
 }
 
 /* ==========================================================================
-   RESPONSIVENESS AND COLLAPSIBLE MENU
+   RESPONSIVENESS — COMPLETE MOBILE-FIRST SYSTEM
+   Supports: iPhone SE (375px) → iPhone Pro Max (430px) → iPad (768px) → Desktop (1024px+)
    ========================================================================== */
 
+/* ---------- 1024px — Tablet Landscape ---------- */
 @media (max-width: 1024px) {
     .hero-content h1 {
         font-size: 44px;
     }
-    
+
     .hero-features-bar {
         grid-template-columns: 1fr;
         padding: 20px;
     }
-    
+
     .footer-grid {
         grid-template-columns: repeat(2, 1fr);
     }
+
+    .gallery-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
 }
+
+/* ---------- 900px — Small Tablet / Large Phone Landscape ---------- */
+@media (max-width: 900px) {
+    #nav-menu ul {
+        gap: 18px;
+    }
+
+    #nav-menu ul li a {
+        font-size: 14px;
+    }
+
+    .header-actions {
+        gap: 10px;
+    }
+
+    .lang-switch-btn {
+        padding: 7px 12px;
+        font-size: 12px;
+    }
+
+    .btn-header-cta {
+        padding: 8px 14px;
+        font-size: 12px;
+    }
+}
+
+/* ---------- 768px — Tablet Portrait & All Phones ---------- */
+@media (max-width: 768px) {
+
+    /* ---- Layout ---- */
+    .section-padding {
+        padding: 60px 0;
+    }
+
+    .container {
+        width: 94%;
+    }
+
+    .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+    }
+
+    /* ---- Header: collapse nav into drawer ---- */
+    .mobile-toggle {
+        display: block;
+        flex-shrink: 0;
+        z-index: 1001;
+        position: relative;
+    }
+
+    /* Hide desktop action buttons */
+    .header-actions {
+        display: none !important;
+    }
+
+    /* Nav Drawer — slides in from right (RTL default) */
+    #nav-menu {
+        position: fixed;
+        top: 0;
+        right: -100%; /* hidden off-screen right */
+        left: auto;
+        width: min(280px, 80vw); /* never wider than 80% of viewport */
+        height: 100vh;
+        height: 100dvh; /* dynamic viewport height for iOS */
+        background-color: var(--bg-darker);
+        z-index: 999;
+        padding: 90px 32px 40px 32px;
+        box-shadow: -8px 0 30px rgba(0, 0, 0, 0.5);
+        transition: right var(--transition-smooth), left var(--transition-smooth);
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    /* LTR: slides in from left */
+    body.ltr-mode #nav-menu {
+        right: auto;
+        left: -100%;
+        box-shadow: 8px 0 30px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Drawer open states */
+    #nav-menu.active {
+        right: 0;
+        left: auto;
+    }
+
+    body.ltr-mode #nav-menu.active {
+        left: 0;
+        right: auto;
+    }
+
+    /* Nav list inside drawer */
+    #nav-menu ul {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    #nav-menu ul li a {
+        font-size: 17px;
+        padding: 12px 0;
+        display: block;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* Mobile actions inside drawer */
+    .mobile-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 28px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding-top: 22px;
+        width: 100%;
+    }
+
+    .mobile-actions .lang-switch-btn,
+    .mobile-actions .theme-switch-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 13px 20px;
+        border-radius: 30px;
+        font-size: 14px;
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: var(--text-light);
+        cursor: pointer;
+        transition: all var(--transition-fast);
+        font-weight: 600;
+    }
+
+    .mobile-actions .lang-switch-btn:hover,
+    .mobile-actions .theme-switch-btn:hover {
+        border-color: var(--primary-gold);
+        color: var(--primary-gold);
+    }
+
+    .mobile-actions .btn-header-cta {
+        width: 100%;
+        border-radius: 30px;
+        padding: 14px;
+        font-size: 14px;
+        background-color: var(--primary-gold);
+        color: var(--bg-dark);
+        text-align: center;
+        font-weight: 700;
+        display: block;
+    }
+
+    /* Backdrop overlay when drawer is open */
+    #nav-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 998;
+        backdrop-filter: blur(2px);
+    }
+
+    #nav-overlay.active {
+        display: block;
+    }
+
+    /* ---- Hero ---- */
+    #hero {
+        padding-top: 90px;
+        padding-bottom: 60px;
+    }
+
+    .hero-content h1 {
+        font-size: 32px;
+        line-height: 1.25;
+    }
+
+    .hero-content p {
+        font-size: 16px;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .hero-buttons .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .hero-features-bar {
+        display: none; /* too heavy for small screens */
+    }
+
+    /* ---- About ---- */
+    .about-text-content h2 {
+        font-size: 26px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+
+    .experience-badge {
+        padding: 14px 18px;
+        bottom: 8px;
+        left: 8px;
+    }
+
+    .experience-badge .num {
+        font-size: 28px;
+    }
+
+    /* ---- Services ---- */
+    .service-card {
+        padding: 28px 20px;
+    }
+
+    /* ---- Gallery ---- */
+    .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .gallery-filters {
+        gap: 8px;
+    }
+
+    .filter-btn {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+
+    /* ---- Estimator ---- */
+    .estimator-box {
+        padding: 24px 18px;
+    }
+
+    .estimator-steps {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .step-label {
+        font-size: 13px;
+    }
+
+    .tent-type-selector {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .addons-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .result-layout-wrapper {
+        grid-template-columns: 1fr;
+    }
+
+    .form-group-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    /* ---- Contact Form ---- */
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    /* ---- Footer ---- */
+    .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .footer-top {
+        padding: 50px 0 30px;
+    }
+
+    /* ---- Fixed buttons ---- */
+    .floating-whatsapp {
+        bottom: 20px;
+        right: 20px;
+        width: 50px;
+        height: 50px;
+    }
+
+    body.ltr-mode .floating-whatsapp {
+        right: auto;
+        left: 20px;
+    }
+
+    #back-to-top {
+        bottom: 20px;
+        right: 80px;
+    }
+
+    body.ltr-mode #back-to-top {
+        right: auto;
+        left: 80px;
+    }
+}
+
+/* ---------- 480px — Small Phones (iPhone SE, Galaxy A series) ---------- */
+@media (max-width: 480px) {
+
+    .hero-content h1 {
+        font-size: 27px;
+    }
+
+    .badge {
+        font-size: 11px;
+        padding: 4px 12px;
+    }
+
+    .section-subtitle {
+        font-size: 12px;
+    }
+
+    .gallery-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .stat-card h3 {
+        font-size: 24px;
+    }
+
+    .estimator-box {
+        padding: 18px 14px;
+    }
+
+    .step-num {
+        width: 30px;
+        height: 30px;
+        font-size: 12px;
+    }
+
+    .btn {
+        padding: 12px 22px;
+        font-size: 14px;
+    }
+
+    .logo {
+        font-size: 18px;
+    }
+
+    .section-padding {
+        padding: 50px 0;
+    }
+
+    .footer-socials {
+        gap: 8px;
+    }
+}
+
+/* ---------- 375px — iPhone SE / Smallest Android ---------- */
+@media (max-width: 375px) {
+
+    .hero-content h1 {
+        font-size: 24px;
+    }
+
+    .logo {
+        font-size: 16px;
+    }
+
+    .logo .gold-accent {
+        margin-inline-end: 5px;
+    }
+
+    .container {
+        width: 96%;
+    }
+
+    .header-container {
+        width: 96%;
+        padding: 14px 0;
+    }
+}
+
+/* ==========================================================================
+   DARK MODE & THEME SWITCHER CONTROLS
+   ========================================================================== */
+
+/* Theme Switcher Button - Desktop Style */
+.theme-switch-btn {
+    background: transparent;
+    border: 1px solid var(--header-btn-border);
+    color: var(--header-text);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast);
+}
+
+.theme-switch-btn:hover {
+    border-color: var(--primary-gold);
+    color: var(--primary-gold);
+    transform: scale(1.08);
+    box-shadow: 0 0 12px rgba(212, 175, 55, 0.4);
+}
+
+.theme-switch-btn:hover svg {
+    fill: var(--primary-gold);
+}
+
+.theme-switch-btn svg {
+    width: 20px;
+    height: 20px;
+    transition: fill var(--transition-fast);
+}
+
+/* Visibility toggling for Sun/Moon icons */
+.theme-switch-btn .sun-icon {
+    display: none;
+}
+
+.theme-switch-btn .moon-icon {
+    display: block;
+}
+
+body.dark-mode .theme-switch-btn .sun-icon {
+    display: block;
+}
+
+body.dark-mode .theme-switch-btn .moon-icon {
+    display: none;
+}
+
+/* Desktop: hide mobile navigation actions drawer actions */
+.mobile-actions {
+    display: none;
+}
+
+/* Dark Mode Components Override adjustments */
+body.dark-mode .service-card {
+    border-color: rgba(255, 255, 255, 0.05);
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.4);
+}
+
+body.dark-mode #contact::before {
+    background: rgba(11, 19, 41, 0.95);
+}
+
+body.dark-mode .form-input,
+body.dark-mode .form-textarea {
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+body.dark-mode .form-input:focus, 
+body.dark-mode .form-textarea:focus {
+    background-color: rgba(22, 34, 63, 0.8);
+    border-color: var(--primary-gold);
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.15);
+}
+
+body.dark-mode .floating-group label {
+    color: var(--text-muted);
+}
+
+body.dark-mode .form-input:focus ~ label,
+body.dark-mode .form-input:not(:placeholder-shown) ~ label,
+body.dark-mode .form-textarea:focus ~ label,
+body.dark-mode .form-textarea:not(:placeholder-shown) ~ label {
+    background-color: var(--bg-white);
+    color: var(--primary-gold);
+    border-color: rgba(212, 175, 55, 0.3);
+}
+
+body.dark-mode .filter-btn {
+    background-color: var(--bg-light);
+    color: var(--text-gray);
+}
+
+body.dark-mode .filter-btn.active, 
+body.dark-mode .filter-btn:hover {
+    background-color: var(--primary-gold);
+    color: var(--bg-dark);
+}
+
+body.dark-mode .info-link-item {
+    background-color: var(--bg-light);
+}
+
+body.dark-mode .info-link-item strong {
+    color: var(--text-dark);
+}
+
+body.dark-mode .testimonial-card p {
+    color: var(--text-dark);
+}
+
+body.dark-mode .custom-select {
+    background-color: rgba(11, 19, 41, 0.6);
+}
+
+body.dark-mode .option-card {
+    background-color: rgba(11, 19, 41, 0.4);
+}
+
+body.dark-mode .addon-checkbox-label {
+    background-color: rgba(11, 19, 41, 0.4);
+}
+
+/* ==========================================================================
+   PREMIUM MOTION EFFECTS & HOVER ANIMATIONS
+   ========================================================================== */
+
+/* Service Cards Hover Glow & Soft Scale */
+.service-card {
+    transition: transform var(--transition-smooth), border-color var(--transition-fast), box-shadow var(--transition-smooth);
+}
+
+.service-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    border-color: var(--primary-gold);
+    box-shadow: 0 20px 40px rgba(212, 175, 55, 0.15);
+}
+
+body.dark-mode .service-card:hover {
+    box-shadow: 0 20px 45px rgba(212, 175, 55, 0.22);
+}
+
+/* Stat Cards Hover Motion & Golden Shadow */
+.stat-card {
+    transition: transform var(--transition-smooth), box-shadow var(--transition-smooth);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+}
+
+body.dark-mode .stat-card:hover {
+    box-shadow: 0 10px 25px rgba(212, 175, 55, 0.12);
+}
+
+/* Primary Button Pulsing Gold Glow */
+.btn-primary {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary:hover {
+    box-shadow: 0 0 25px rgba(212, 175, 55, 0.5);
+    animation: goldPulse 1.5s infinite alternate;
+}
+
+@keyframes goldPulse {
+    0% {
+        box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+    }
+    100% {
+        box-shadow: 0 0 30px rgba(212, 175, 55, 0.7);
+    }
+}
+
+/* Gallery Zoom Lens Spin & Slide Blur */
+.gallery-hover-overlay {
+    backdrop-filter: blur(0px);
+    transition: opacity var(--transition-smooth), backdrop-filter var(--transition-smooth);
+}
+
+.gallery-item:hover .gallery-hover-overlay {
+    backdrop-filter: blur(4px);
+}
+
+.gallery-item:hover .zoom-btn {
+    transform: scale(1.1) rotate(90deg);
+}
+
+/* Logo Wobble Animation */
+.logo:hover .gold-accent {
+    animation: tiltWobble 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+@keyframes tiltWobble {
+    0% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(-15deg) scale(1.1); }
+    75% { transform: rotate(15deg) scale(1.1); }
+    100% { transform: rotate(0deg) scale(1); }
+}
+
 
 @media (max-width: 768px) {
     .section-padding {
